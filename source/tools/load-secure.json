@@ -1,0 +1,25 @@
+{
+  "scope": "Local static server, not GitHub Pages; requests and gzip content checked byte-for-byte; no application server computation",
+  "initial_gzip_bytes": 101092,
+  "full_gzip_bytes": 1078807,
+  "initial_raw_bytes": 326761,
+  "full_raw_bytes": 5353790,
+  "homepage": {
+    "visitors": 200,
+    "max_concurrent": 40,
+    "success": 200,
+    "seconds": 0.594,
+    "p50_ms": 110.8,
+    "p95_ms": 120.2,
+    "compressed_bytes": 20218400
+  },
+  "full_visit": {
+    "visitors": 200,
+    "max_concurrent": 40,
+    "success": 200,
+    "seconds": 1.707,
+    "p50_ms": 315.8,
+    "p95_ms": 427.0,
+    "compressed_bytes": 215761400
+  }
+}

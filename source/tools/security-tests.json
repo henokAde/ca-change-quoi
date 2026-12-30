@@ -1,0 +1,9 @@
+{
+  "cases": 220,
+  "allPassed": true,
+  "maximumQueryMs": 9.98,
+  "dataIntegrity": "2/2",
+  "assetIntegrity": 2,
+  "coverage": 2719,
+  "links": 2719
+}

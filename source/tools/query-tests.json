@@ -1,0 +1,236 @@
+[
+  {
+    "query": "je suis policier",
+    "matches": 70,
+    "facets": [
+      {
+        "label": "Police et gendarmerie",
+        "count": 70
+      },
+      {
+        "label": "policier",
+        "count": 21
+      }
+    ],
+    "suggestions": 8
+  },
+  {
+    "query": "je suis noir",
+    "matches": 11,
+    "facets": [
+      {
+        "label": "Racisme et discriminations",
+        "count": 11
+      }
+    ],
+    "suggestions": 0
+  },
+  {
+    "query": "je suis pharmacien",
+    "matches": 22,
+    "facets": [
+      {
+        "label": "Pharmacie et médicaments",
+        "count": 22
+      },
+      {
+        "label": "pharmacien",
+        "count": 6
+      }
+    ],
+    "suggestions": 8
+  },
+  {
+    "query": "je suis infirmière",
+    "matches": 38,
+    "facets": [
+      {
+        "label": "Soignants et infirmiers",
+        "count": 38
+      },
+      {
+        "label": "infirmiere",
+        "count": 14
+      }
+    ],
+    "suggestions": 8
+  },
+  {
+    "query": "je suis boulanger",
+    "matches": 7,
+    "facets": [
+      {
+        "label": "Commerçants et artisans",
+        "count": 7
+      },
+      {
+        "label": "boulanger",
+        "count": 0
+      }
+    ],
+    "suggestions": 0
+  },
+  {
+    "query": "je suis épileptique",
+    "matches": 1,
+    "facets": [
+      {
+        "label": "epileptique",
+        "count": 1
+      }
+    ],
+    "suggestions": 8
+  },
+  {
+    "query": "je suis chauffeur de taxi",
+    "matches": 5,
+    "facets": [
+      {
+        "label": "Chauffeurs et transporteurs",
+        "count": 5
+      },
+      {
+        "label": "chauffeur",
+        "count": 0
+      },
+      {
+        "label": "taxi",
+        "count": 1
+      }
+    ],
+    "suggestions": 8
+  },
+  {
+    "query": "je suis étudiant et je touche des APL",
+    "matches": 89,
+    "facets": [
+      {
+        "label": "Étudiants et apprentis",
+        "count": 75
+      },
+      {
+        "label": "APL",
+        "count": 6
+      },
+      {
+        "label": "etudiant",
+        "count": 41
+      },
+      {
+        "label": "apl",
+        "count": 4
+      }
+    ],
+    "suggestions": 12
+  },
+  {
+    "query": "je suis mécanicien",
+    "matches": 76,
+    "facets": [
+      {
+        "label": "Industrie et ouvriers",
+        "count": 76
+      },
+      {
+        "label": "mecanicien",
+        "count": 0
+      }
+    ],
+    "suggestions": 0
+  },
+  {
+    "query": "je vis dans un village et mon chauffage est au fioul",
+    "matches": 236,
+    "facets": [
+      {
+        "label": "Rénovation et chauffage",
+        "count": 18
+      },
+      {
+        "label": "Ruralité et services de proximité",
+        "count": 219
+      },
+      {
+        "label": "village",
+        "count": 1
+      },
+      {
+        "label": "chauffage",
+        "count": 6
+      },
+      {
+        "label": "fioul",
+        "count": 5
+      }
+    ],
+    "suggestions": 12
+  },
+  {
+    "query": "je suis mère célibataire et intérimaire",
+    "matches": 7,
+    "facets": [
+      {
+        "label": "mere",
+        "count": 3
+      },
+      {
+        "label": "celibataire",
+        "count": 1
+      },
+      {
+        "label": "interimaire",
+        "count": 4
+      }
+    ],
+    "suggestions": 12
+  },
+  {
+    "query": "je suis un astronaute",
+    "matches": 0,
+    "facets": [
+      {
+        "label": "astronaute",
+        "count": 0
+      }
+    ],
+    "suggestions": 0
+  },
+  {
+    "query": "qqzzxx",
+    "matches": 0,
+    "facets": [
+      {
+        "label": "qqzzxx",
+        "count": 0
+      }
+    ],
+    "suggestions": 0
+  },
+  {
+    "query": "je suis prof de maths et j’ai 3 enfants",
+    "matches": 232,
+    "facets": [
+      {
+        "label": "Enseignants et professeurs",
+        "count": 64
+      },
+      {
+        "label": "Enfants et parentalité",
+        "count": 174
+      },
+      {
+        "label": "prof",
+        "count": 0
+      },
+      {
+        "label": "maths",
+        "count": 3
+      },
+      {
+        "label": "enfants",
+        "count": 121
+      }
+    ],
+    "suggestions": 12
+  }
+]

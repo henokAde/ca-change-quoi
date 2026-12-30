@@ -1,0 +1,6 @@
+import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto';
+import {searchCorpus} from '../src/corpus-search.js';
+const ctx={window:{}}; for(const file of ['data.js','impact-index.js'])vm.runInNewContext(fs.readFileSync(new URL('../public/'+file,import.meta.url),'utf8'),ctx);
+const {CORPUS,IMPACT_INDEX}=ctx.window; const tests=JSON.parse(fs.readFileSync(new URL('query-tests.json',import.meta.url),'utf8')).map(x=>x.query);
+tests.push('Je suis salarié à temps plein, 2 300 € brut par mois. Je loue un appartement, je touche 200 € d’APL, j’ai deux enfants et je consomme 60 L de carburant par mois à 1,85 €/L.','Je suis infirmière, locataire, parent et j’ai un handicap. Je paie des impôts, le chauffage, et je cherche une aide pour les transports collectifs.','Je suis retraité, ancien agent public, propriétaire, avec une pension et un métier agricole.');
+const out=[]; for (const q of tests){const run=[]; let sig; for(let i=0;i<8;i++){const t=performance.now(); const r=searchCorpus(CORPUS.candidates,IMPACT_INDEX,q); run.push(performance.now()-t); const h=crypto.createHash('sha256');h.update(JSON.stringify(r));sig={n:r.records.length,hash:h.digest('hex')};} run.sort((a,b)=>a-b);out.push({q,...sig,median:+run[4].toFixed(2),max:+run.at(-1).toFixed(2)})}console.log(JSON.stringify(out,null,2));
