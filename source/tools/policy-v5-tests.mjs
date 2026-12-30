@@ -8,4 +8,7 @@ const bare=parseProfile('Je gagne 2300 brut');assert.equal(rr('gabriel-attal','s
 assert.equal(new Set(RULES.map(r=>r.id)).size,RULES.length);for(const r of RULES){assert(r.source.startsWith('https://'));assert(r.evidence);assert(r.topic);}
 // Change only identity/display names: numeric outputs use fixed measure ID, never candidate name.
 assert.equal(rr('gabriel-attal','salary',{...p,name:'un autre nom'}).value,rr('gabriel-attal','salary').value);
-console.log(JSON.stringify({passed:true,verifiedRuleCount:RULES.length,numericAndNegativeTests:25},null,2));
+for(const text of ['Je suis indépendant, je gagne 2300 € brut par mois.','Je gagne 2300 € brut par mois.'])assert.equal(rr('gabriel-attal','salary',parseProfile(text)).display,'?');
+for(const text of ['Je suis salarié à mi-temps et je gagne 1100 € brut par mois.','Je suis salarié et je gagne 1100 € brut par mois.','Je suis indépendant à temps plein, 1100 € brut par mois.'])assert.equal(rr('fabien-roussel','smic',parseProfile(text)).display,'?');
+eq(rr('fabien-roussel','smic',parseProfile('Je suis salarié à temps plein, 2000 € brut par mois.')).value,200);
+console.log(JSON.stringify({passed:true,verifiedRuleCount:RULES.length,numericAndNegativeTests:31},null,2));
