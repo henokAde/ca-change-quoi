@@ -2,6 +2,12 @@ import {norm,pattern,topics} from './model.js';
 import pins from './impact-pins.json' with {type:'json'};
 // Public issue index. A word in a query routes to the relevant policy subject,
 // not to a demographic segment, inferred political views or a vote recommendation.
+// Match roots only at a word start. Most older patterns deliberately use French
+// roots (infirmie-, gendarm-, pharmaci-), so the explicit suffix can extend to
+// the end of that word; never enter a different word in the middle. Audited
+// ambiguous roots (eau, bus, parent, sport, livre etc.) have exact whole-word
+// forms below and cannot pick arbitrary prefixes either.
+const wordRoot=rx=>new RegExp('(?:^|[^a-z0-9])(?:'+rx.source+')[a-z]*(?=$|[^a-z0-9])',rx.flags);
 const domain=[
  ['police','Police et gendarmerie',/\bpoliciers?\b|\bpolice\b|gendarm|forces? de l.ordre|\bbac\b|brav.m|\bigpn\b|\biggn\b/,/\bpoliciers?\b|\bpolice\b|gendarm|forces? de l.ordre|\bbac\b|brav.m|\bigpn\b|\biggn\b/],
  ['discrimination','Racisme et discriminations',/racis|discrimin|antisémit|antisemit|islamophob|xenophob|controle au facies|faci[eè]s|couleur de peau|\bnoir[e]?s?\b/,/racis|discrimin|antisemit|islamophob|xenophob|controle[ s]+d.identite|controle[s]? au facies|faci[eè]s|defenseur des droits/],
@@ -27,7 +33,7 @@ const domain=[
  ['pensioner','Pensions et retraités',/retraite|retraites|retraite[e]?|pension|trimestre|seniors?/,/retraites?|pensions?|trimestres?|minimum vieillesse|\baspa\b|annuite/],
  ['tenant','Locataires et loyers',/\blocataires?\b|loyer|loue|\bbail\b|hlm|logement social/,/\blocataires?\b|\bloyers?\b|\bbaux?\b|\bbailleurs?\b|logements? sociaux|logement social|\bhlm\b|expulsion locative|\bapl\b/],
  ['owner','Propriétaires immobiliers',/proprietaire|bailleur|patrimoine immobilier|taxe fonciere|residence secondaire/,/proprietaire|bailleur|taxe fonciere|patrimoine immobilier|logements? vacants?|location meublee|residence secondaire/],
- ['children','Enfants et parentalité',/enfant|creche|parent|maternite|paternite|garde|monoparental/,/enfant|creche|parent|maternite|paternite|garde d.enfant|monoparental|allocations familiales/],
+ ['children','Enfants et parentalité',/\b(?:enfants?|enfances?|creches?|parents?|meres?|peres?|mamans?|papas?|parental(?:e?s?|ite)|maternites?|paternites?|gardes? d[' ]enfants?|monoparental(?:e?s?|ite)|allocations? familiales?)\b/,/\b(?:enfants?|enfances?|creches?|parents?|parental(?:e?s?|ite)|maternites?|paternites?|gardes? d[' ]enfants?|monoparental(?:e?s?|ite)|allocations? familiales?)\b/],
  ['rsa','RSA et minima sociaux',/\brsa\b|minima sociaux|revenu de solidarite/,/\brsa\b|minima sociaux|revenu de solidarite|minimum social|revenu minimum/],
  ['activitybenefit','Prime d’activité',/prime d.activite/,/prime d.activite/],
  ['familybenefit','Allocations familiales',/allocations? familiales|\bcaf\b/,/allocations? familiales|prestations? familiales|quotient familial/],
@@ -40,36 +46,47 @@ const domain=[
  ['entrepreneur','Indépendants et entreprises',/independant|auto.entrepreneur|micro.entrepreneur|freelance|entreprise|liberal|societe|\bsasu\b|\bsarl\b|\bpme\b/,/independant|auto.entrepreneur|micro.entrepreneur|entreprises?|professions? liberales|pme\b|tpe\b|cotisations patronales/],
  ['hours','Horaires, congés et travail',/heures? supplementaires?|temps partiel|temps plein|horaires?|conges?|cdd|cdi|contrat de travail/,/heures? supplementaires?|temps partiel|temps plein|horaires?|conges?|cdd|cdi|contrat[s]? de travail|temps de travail|semaine de \d+ heures/],
  ['food','Alimentation et courses',/alimentation|courses|nourriture|alimentaire/,/alimentation|alimentaire|produits de premiere necessite|prix agricoles|cantines?/],
- ['train','Transports collectifs',/train|metro|tram|bus|transport collectif|\bsncf\b/,/trains?|metro|tram|bus|transport[s]? collectifs?|\bsncf\b|rail|ferroviaire/],
+ ['train','Transports collectifs',/\b(?:trains?|metros?|trams?|tramways?|bus|autobus|minibus|trolleybus|autocars?|transports? (?:collectifs?|en commun|publics?)|sncf|rails?|ferroviaires?)\b/,/\b(?:trains?|metros?|trams?|tramways?|bus|autobus|minibus|trolleybus|autocars?|transports? (?:collectifs?|en commun|publics?)|sncf|rails?|ferroviaires?)\b/],
  ['roads','Péages et routes',/peage|autoroute|route|voiture/,/peages?|autoroutes?|routes?|voiture|transport individuel/],
  ['institutions','Institutions et démocratie',/constitution|institutions|referendum|parlement|vote|election|democratie/,/constitution|institutions|referendum|parlement|vote|election|democratie|assemblee nationale|senat|representativite/],
  ['foreign','Europe et relations internationales',/europe|otan|diplomatie|international|frontieres|politique etrangere/,/europe|otan|diplomatie|international|frontieres|politique etrangere|traite|union europeenne/],
  ['publicfin','Dépenses, dette et budget',/dette|budget|depenses publiques|deficit/,/dette|budget|depenses publiques|deficit|finances publiques|administration/],
- ['media','Culture, médias et sport',/culture|medias|sport|cinema|livre|musique/,/culture|medias|sport|cinema|livre|musique|audiovisuel|patrimoine culturel/],
- ['environment','Climat, nature et eau',/climat|ecologie|nature|pollution|eau|environnement/,/climat|ecologie|nature|pollution|eau|environnement|biodiversite|transition ecologique/],
+ ['media','Culture, médias et sport',/\b(?:cultures?|culturels?|culturelles?|medias?|sports?|sportifs?|sportives?|cinemas?|cinematographiques?|livres?|litteratures?|musiques?|musicaux?|musicales?|audiovisuels?|audiovisuelles?|patrimoine culturel)\b/,/\b(?:cultures?|culturels?|culturelles?|medias?|sports?|sportifs?|sportives?|cinemas?|cinematographiques?|livres?|litteratures?|musiques?|musicaux?|musicales?|audiovisuels?|audiovisuelles?|patrimoine culturel)\b/],
+ ['environment','Climat, nature et eau',/\b(?:climats?|climatiques?|ecologies?|ecologiques?|ecologistes?|nature|naturels?|naturelles?|pollutions?|polluants?|eau|eaux|environnements?|environnementaux?|environnementales?|biodiversite|transition ecologique)\b/,/\b(?:climats?|climatiques?|ecologies?|ecologiques?|ecologistes?|nature|naturels?|naturelles?|pollutions?|polluants?|eau|eaux|environnements?|environnementaux?|environnementales?|biodiversite|transition ecologique)\b/],
  ['justice','Justice et procédure',/justice|avocat|magistrat|tribunal|prison|peines/,/justice|avocat|magistrat|tribunal|prison|peines|procedure|penal/],
  ['safety','Sécurité et justice',/securite|justice|delinquance|victime|prison|magistrat/,/securite|justice|delinquance|victime|prison|magistrat/],
-];
+].map(([id,label,query,measure])=>[id,label,wordRoot(query),wordRoot(measure)]);
 export const issueTopics=[...domain.map(([id,label])=>[id,label,'']),...topics.filter(t=>t[0]!=='other')];
 const config=Object.fromEntries(domain.map(([id,label,query,measure])=>[id,{label,query,measure}]));
+const topicPattern=Object.fromEntries(Object.entries({...pattern,family:/\b(?:enfants?|enfances?|creches?|familles?|parents?|parental(?:e?s?|ite)|natalite|allocations? familiales?)\b/}).map(([id,rx])=>[id,id==='other'?rx:wordRoot(rx)]));
 export const issueLabel=id=>issueTopics.find(t=>t[0]===id)?.[1]||'Recherche libre';
 const common=/\b(?:je|suis|un|une|des|du|de|la|le|les|et|ou|en|mon|ma|mes|j|ai|avec|pour|ans|euros|par|mois|a|me|moi|qui|quoi|que|sur|dans|personne|situation|france|fait|travaille)\b/g;
+// Suppress the explicitly absent entities in a personal-context query. This is
+// NOT an eligibility decision: users can still explicitly choose any public topic.
+// Keep positive mentions in other clauses and don't strip public subjects such as
+// "sans emploi", "sans domicile" or an open question about absence of benefits.
+export function queryTextForSearch(text){
+ return norm(text).replace(/’/g,"'")
+  .replace(/\b(?:je\s+n[' ]ai|n[' ](?:ai|a)|je\s+ne\s+(?:possede|conduis))\s+plus\s+(?:de\s+|d'\s*)(?:enfants?|voitures?|automobiles?|vehicules?)\b/g,' ')
+  .replace(/\b(?:sans|sans aucun(?:e|s|es)?|aucun(?:e|s|es)?|zero|0|pas\s+(?:de\s+|d'\s*))\s*(?:enfants?|voitures?|automobiles?|vehicules?|proprietaires?)\b/g,' ')
+  .replace(/\b(?:ne\s+suis\s+pas|n'\s*est\s+pas|pas)\s+(?:un\s+|une\s+)?proprietaires?\b/g,' ');
+}
 export function queryIssues(text){
- const s=norm(text).replace(/’/g,"'");
+ const s=queryTextForSearch(text);
  // Specific policy domains first. No personal score or preferred candidate.
  const specific=domain.filter(x=>x[2].test(s)).map(x=>x[0]);
- const usual=topics.filter(([id])=>id!=='other'&&pattern[id]?.test(s)).map(t=>t[0]);
+ const usual=topics.filter(([id])=>id!=='other'&&topicPattern[id]?.test(s)).map(t=>t[0]);
  if(/\bsmic\b/.test(s))usual.unshift('smic');
- if(/voiture|trajet|condui|carburant/.test(s))usual.push('fuel');
+ if(/\b(?:voitures?|trajets?|conduit|conduis|conduire|carburants?|essence|gazole|diesel)\b/.test(s))usual.push('fuel');
  if(/\bsalarie|\bbrut\b|\bnet\b|\bsalaire/.test(s))usual.push('wage');
  if(/\bapl\b/.test(s))usual.push('apl');
  const ids=[...new Set([...specific,...usual])];
  // General security is redundant for a direct police query; the user can still inspect that tab.
  return ids.length?ids:['search'];
 }
-export function normalizeSearch(text){return norm(text).replace(common,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>2&&!/^\d+$/.test(x))}
+export function normalizeSearch(text){return queryTextForSearch(text).replace(common,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>2&&!/^\d+$/.test(x))}
 const normalizedMeasures=new WeakMap();
-function normalizedMeasure(m){let text=normalizedMeasures.get(m);if(text===undefined){text=norm(m.title)+' '+norm(m.detail);normalizedMeasures.set(m,text)}return text}
+function normalizedMeasure(m){let text=normalizedMeasures.get(m);if(text===undefined){text=(norm(m.title)+' '+norm(m.detail)).replace(/’/g,"'");normalizedMeasures.set(m,text)}return text}
 export function matchMeasure(m,id,query=''){
  const text=normalizedMeasure(m);
  if(id==='search'){const terms=normalizeSearch(query);return terms.length>0&&terms.some(t=>new RegExp('(?:^|[^a-z])'+t.replace(/[^a-z0-9]/g,'')+'(?:s|es)?(?:[^a-z]|$)').test(text))}
@@ -78,7 +95,7 @@ export function matchMeasure(m,id,query=''){
    // Prevent unrelated health-status and gender-only announcements from being treated as racial-specific.
    if(/statut medical|discrimination basee sur le statut medical/.test(text))return false;
  }
- const r=config[id]?.measure||pattern[id];
+ const r=config[id]?.measure||topicPattern[id];
  return Boolean(r?.test(text));
 }
 // Hand-audited direct implications for the two requested examples; indices refer to dated corpus.
@@ -235,10 +252,26 @@ const mechanisms=[
  ['Obligation / contrôle',/\b(oblig|impos|interdi|controle|sanction|punir|autoriser)/],
  ['Financement',/\b(financ|budget|investir|investissement|dotation|milliard)/],
 ];
+// Mechanism extraction is a description, never an impact/eligibility verdict.
+// Do not label a negated proposal as the corresponding positive action.
+function affirmedMechanism(title,rx){
+ for(const hit of title.matchAll(new RegExp(rx.source,'g'))){
+  const left=title.slice(Math.max(0,hit.index-70),hit.index);
+  const right=title.slice(hit.index+hit[0].length);
+  // Negation ends at punctuation, a new clause, or a lexical action. This
+  // conservative local scope prevents "sans baisse de salaire" becoming Baisse.
+  if(/\b(?:sans|ni|non|pas|jamais|aucun(?:e|s|es)?|absence d[eu'])(?:\s+(?:de|d'|du|des|la|le|les|une?|aucun(?:e)?|jamais|plus|reelle?|nouvelle?|forte?|totale?|significative?|immediate?|supplementaire?)){0,4}\s*['-]?\s*$/.test(left))continue;
+  if(/(?:\bn[' ]|\bne\s+)$/.test(left)&&/^[a-z]*(?:\s+[a-z]+){0,2}\s+(?:pas|plus|jamais|guere|point)\b/.test(right))continue;
+  return true;
+ }
+ return false;
+}
 export function effectFor(c,i,m,issue){
  const direct=issue==='police'?police[c.id]?.[i]:issue==='discrimination'?equality[c.id]?.[i]:curated[issue]?.[c.id]?.[i];
  if(direct&&pins[c.id+':'+i]?.[0]===m.title&&pins[c.id+':'+i]?.[1]===m.source)return {kind:direct[0],effect:direct[1],confirmed:true,source:m.source};
- const text=m.title||'',normalizedTitle=norm(text),kind=mechanisms.find(([,r])=>r.test(normalizedTitle))?.[0]||'Mesure annoncée';
+ const text=m.title||'',normalizedTitle=norm(text).replace(/’/g,"'");
+ const found=mechanisms.filter(([,r])=>affirmedMechanism(normalizedTitle,r));
+ const kind=found.some(([k])=>k==='Hausse / renforcement')&&found.some(([k])=>k==='Baisse / réduction')?'Mesures combinées':found[0]?.[0]||'Mesure annoncée';
  // For unreviewed records, faithfully surface the recorded title/description rather
  // than inventing individual implications or a probability of success.
  const detail=m.detail||'';

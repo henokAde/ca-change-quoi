@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {parseProfile as read,topicsFromText} from '../src/profile-v5.js';
+let n=0;
+function profile(text,expected,notTopics=[]){
+ const actual=read(text);
+ for(const [k,v] of Object.entries(expected))assert.deepEqual(actual[k],v,text+' → '+k);
+ for(const key of notTopics) assert.ok(!actual.topics.includes(key),text+' should not trigger '+key);
+ n++;return actual;
+}
+const sample=profile("Pharmacien remplaçant, 2300 euros brut par mois, locataire, célibataire sans enfant, je roule 60 litres d'essence par mois à 1,85 €/L",{
+ salary:{amount:2300,unit:'brut',period:'month'},profession:'pharmacien',status:null,tenant:true,
+ hasChildren:false,children:0,familyStatus:'celibataire',fuelLitres:60,fuelPeriod:'month',fuelPrice:1.85,receivesApl:null,apl:null,energyBill:null
+},['family']);
+assert.ok(!sample.searchText.includes('enfant'));
+profile('célibataire sans enfant',{children:0,hasChildren:false},['family']);
+profile("je n'ai pas de voiture",{car:false},['fuel','transport']);
+profile('je ne suis pas propriétaire',{owner:false},['housing']);
+profile('je gagne 1800 net par mois',{salary:{amount:1800,unit:'net',period:'month'}});
+profile('1800€/mois net',{salary:{amount:1800,unit:'net',period:'month'}});
+profile('2300 brut',{salary:{amount:2300,unit:'brut',period:null}});
+profile('je touche 1500 euros',{salary:null,income:{amount:1500,period:null}});
+profile('loyer 650 euros, apl 210 euros',{rent:650,tenant:true,apl:210,receivesApl:true});
+profile("je n’ai pas d’enfant",{hasChildren:false,children:0},['family']);
+profile("aucun enfant, pas de véhicule, pas propriétaire",{hasChildren:false,children:0,car:false,owner:false},['family','fuel','housing']);
+profile("pas d'APL, je suis locataire",{receivesApl:false,apl:0,tenant:true},['apl']);
+profile("je ne touche pas l'APL",{receivesApl:false,apl:0},['apl']);
+profile("je touche l'APL",{receivesApl:true,apl:null});
+profile("j'ai 2 enfants, je suis marié, j'ai 40 ans",{children:2,hasChildren:true,age:40,familyStatus:'marie'});
+profile('j’ai deux enfants',{children:2,hasChildren:true});
+profile('parent monoparental',{hasChildren:true});
+profile('salaire net 1 800 € mensuels',{salary:{amount:1800,unit:'net',period:'month'}});
+profile('3.200,50 euros brut par mois',{salary:{amount:3200.5,unit:'brut',period:'month'}});
+profile('48 000 € brut par an',{salary:{amount:48000,unit:'brut',period:'year'}});
+profile('13 euros brut par heure',{salary:{amount:13,unit:'brut',period:'hour'}});
+profile("je touche 200€ d'APL",{receivesApl:true,apl:200,income:null});
+profile('APL 0 €',{receivesApl:false,apl:0});
+profile('je suis fonctionnaire',{status:'fonctionnaire',working:true});
+profile('je suis retraité',{status:'retraite',retired:true});
+profile('retraité',{status:'retraite',retired:true});
+profile('je suis indépendant',{status:'independant',working:true});
+profile('je suis salarié en CDI à temps plein',{status:'salarie',working:true,workTime:'plein',contract:'cdi'});
+profile('je suis étudiante',{status:'etudiant',student:true});
+profile('je suis un étudiant sans voiture',{car:false,status:'etudiant',student:true},['fuel']);
+profile("facture d'électricité 120 euros par mois",{energyType:'electricite',energyBill:120,energyPeriod:'month'});
+profile('60 L/mois à 1,85 €',{fuelLitres:60,fuelPeriod:'month',fuelPrice:1.85});
+profile("je bois 2 litres d'eau par jour",{fuelLitres:null},['fuel']);
+profile('niveau nouveau réseau abus métropole livret transport transparente',{},['transport','climate','culture','family']);
+profile('bus, métro, eau, livre, sport, parent',{});
+assert.deepEqual(topicsFromText('bus, métro, eau, livre, sport, parent'),['family','climate','transport','culture']);
+profile('je suis propriétaire, mais je ne suis pas propriétaire',{owner:null,conflicts:['owner']});
+profile('je suis sans enfant et locataire',{tenant:true,children:0},['family']);
+profile('je suis pharmacien, mon épouse est salariée',{profession:'pharmacien',status:null});
+profile('je suis noir',{salary:null,status:null,profession:null,age:null,hasChildren:null,car:null,owner:null,tenant:null});
+profile('',{salary:null,apl:null,energyBill:null,fuelLitres:null,car:null,hasChildren:null,owner:null,tenant:null,topics:[]});
+profile('<script>alert(1)</script>',{salary:null});
+profile('999999999999 brut',{salary:null});
+profile('32 ans, locataire',{age:32,tenant:true});
+profile('ni propriétaire ni locataire',{owner:false,tenant:false},['housing']);
+profile('je ne possède pas un appartement',{car:null});
+profile('je ne possède pas de voiture',{car:false},['fuel']);
+profile('je ne conduis pas',{car:null});
+profile("je n'ai pas deux enfants",{children:null,hasChildren:null},['family']);
+profile('propriétaire de ma voiture',{owner:null,car:true});
+console.log('PASS '+n+' profile cases + boundary + search-exclusion validations');

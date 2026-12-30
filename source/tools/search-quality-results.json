@@ -1,0 +1,114 @@
+{
+  "tests": "pass",
+  "scope": "whole-word topic relevance; negation syntax only, not eligibility; original corpus intact",
+  "counts": {
+    "train": {
+      "before": 70,
+      "after": 23,
+      "removed": 49,
+      "added": 2
+    },
+    "environment": {
+      "before": 361,
+      "after": 174,
+      "removed": 204,
+      "added": 17
+    },
+    "media": {
+      "before": 273,
+      "after": 180,
+      "removed": 94,
+      "added": 1
+    },
+    "children": {
+      "before": 174,
+      "after": 178,
+      "removed": 12,
+      "added": 16
+    }
+  },
+  "results": [
+    {
+      "query": "célibataire sans enfant",
+      "matches": 1,
+      "ms": 3.84,
+      "topics": []
+    },
+    {
+      "query": "je n’ai pas de voiture",
+      "matches": 0,
+      "ms": 1.42,
+      "topics": []
+    },
+    {
+      "query": "je ne suis pas propriétaire",
+      "matches": 0,
+      "ms": 1.1,
+      "topics": []
+    },
+    {
+      "query": "eau",
+      "matches": 174,
+      "ms": 16.03,
+      "topics": [
+        "environment"
+      ]
+    },
+    {
+      "query": "bus",
+      "matches": 23,
+      "ms": 12.65,
+      "topics": [
+        "train"
+      ]
+    },
+    {
+      "query": "métro",
+      "matches": 23,
+      "ms": 11.78,
+      "topics": [
+        "train"
+      ]
+    },
+    {
+      "query": "livre",
+      "matches": 180,
+      "ms": 14.82,
+      "topics": [
+        "media"
+      ]
+    },
+    {
+      "query": "sport",
+      "matches": 180,
+      "ms": 8.43,
+      "topics": [
+        "media"
+      ]
+    },
+    {
+      "query": "parent",
+      "matches": 178,
+      "ms": 9.83,
+      "topics": [
+        "children"
+      ]
+    },
+    {
+      "query": "je suis policier",
+      "matches": 70,
+      "ms": 8.45,
+      "topics": [
+        "police"
+      ]
+    },
+    {
+      "query": "je suis pharmacien",
+      "matches": 22,
+      "ms": 7.23,
+      "topics": [
+        "pharmacy"
+      ]
+    }
+  ]
+}

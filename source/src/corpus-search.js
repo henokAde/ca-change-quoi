@@ -1,6 +1,6 @@
 import {norm} from './model.js';
 import {own,MAX_STORY,MAX_TERMS} from './security.js';
-import {queryIssues,matchMeasure,effectFor,issueLabel} from './impact.js';
+import {queryIssues,queryTextForSearch,matchMeasure,effectFor,issueLabel} from './impact.js';
 // Each query is evaluated against every source record. No candidate whitelist,
 // no ranking on the user's political interest. Search relevance is record-level.
 const stop=new Set('je suis j ai un une de du des la le les en et ou avec sans pour mon ma mes nous vous on il elle ils elles est etre a au aux par sur dans ce ces cette que qui quoi comme moi me ne pas plus tres depuis maintenant actuellement travaille travailleur travaillee touche touchent vis vivant habite habiter habitees fais situation recherche veux voudrais souhaite peux quel quelle quels quelles comment fait france euros euro brut net mois an ans age gagne salaire zero deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent mille'.split(' '));
@@ -8,26 +8,33 @@ function tokenise(text){
  return norm(text).replace(/’/g,"'").match(/[a-z][a-z0-9-]+/g)||[];
 }
 function clean(s){return norm(s).replace(/’/g,"'")}
+// Do not present substrings within unrelated words as literal evidence.
+function wordMatch(text,word){
+ if(!word)return false;
+ let at=text.indexOf(word);
+ while(at>=0){
+  const end=at+word.length;
+  if((at===0||!/[a-z0-9]/.test(text[at-1]))&&(end===text.length||!/[a-z0-9]/.test(text[end])))return true;
+  at=text.indexOf(word,at+1);
+ }
+ return false;
+}
 function termVariants(t,idx){
  let exact=own(idx.terms,t)|| (own(idx.vocab,t)?[t]:[]); 
  if(exact.length)return {lemmas:exact,mode:'exact'};
  let candidates=[t.replace(/s$/,''),t.replace(/es$/,''),t.replace(/e$/,''),t.replace(/iere$/,'ier'),t.replace(/euse$/,'eur'),t.replace(/trice$/,'teur'),t.replace(/aux$/,'al')];
  for(let k of candidates){if(k!==t&&(own(idx.terms,k)||own(idx.vocab,k)))return {lemmas:own(idx.terms,k)||[k],mode:'forme'}}
- // Broaden to word family only for an unambiguous prefix of sufficient length;
- // a match is labelled as lexical proximity, never as eligibility.
- if(t.length>=5){
-  const prefix=Object.keys(idx.vocab).filter(k=>(k.includes(t)||t.includes(k))&&Math.min(k.length,t.length)>=5&&Math.abs(k.length-t.length)<=5).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length)||idx.vocab[b]-idx.vocab[a]);
-  if(prefix.length)return {lemmas:prefix.slice(0,8),mode:'proche'};
- }
+ // Do not broaden an unknown word to an arbitrary substring (livret/livre,
+ // transport/sport). Use the indexed lemmata and explicit inflections only.
  return {lemmas:[],mode:'absent'};
 }
 export function identifyContexts(text,index){
  if(String(text).length>MAX_STORY)return {lexical:[],topics:[],equalitySubject:false,error:'Texte trop long. Limite : '+MAX_STORY+' caractères.'};
- const s=clean(text);
+ const s=queryTextForSearch(text);
  // A query with racial identity terms gets public issue information on discrimination;
  // it does not produce a demographic record, political score or assumptions about citizenship.
  const equalitySubject=/\b(?:je suis|j'ai la peau|personne)\s+(?:un |une )?(?:noir|noire|noirs|noires)\b|\bcouleur de peau\b/.test(s);
- const terms=[...new Set(tokenise(text).filter(w=>w.length>=3&&!stop.has(w)&&!/^\d+$/.test(w)))];
+ const terms=[...new Set(tokenise(s).filter(w=>w.length>=3&&!stop.has(w)&&!/^\d+$/.test(w)))];
  if(/\bsalaire\b|\bsalarie[e]?s?\b|\bbrut\b|\bnet\b|\bgagne\b/.test(s))terms.unshift('salaire');
  const termsFiltered=[...new Set(terms)].filter(t=>!(equalitySubject&&/^(noir|noire|noirs|noires|peau|couleur)$/.test(t)));
  if(termsFiltered.length>MAX_TERMS)return {lexical:[],topics:[],equalitySubject,error:'Trop de termes distincts. Raccourcis ton texte ou recherche par sujet.'};
@@ -74,13 +81,13 @@ export function searchCorpus(candidates,index,text){
   if(!effect.confirmed){
    const evidenceWords=[...new Set(lex.flatMap(t=>[t.label,...t.lemmas]))];
    const sentences=String(m.detail||'').split(/(?<=[.!?;])\s+/).filter(Boolean);
-   const detailMatch=sentences.find(x=>evidenceWords.some(w=>clean(x).includes(w)));
+   const detailMatch=sentences.find(x=>evidenceWords.some(w=>wordMatch(clean(x),w)));
    // Prefer exact language from the source rather than an unrelated description.
    // Always include original action title in the UI for context.
    if(detailMatch)effect={...effect,effect:detailMatch};
-   else if(lex.length&&evidenceWords.some(w=>literal.includes(w)))effect={...effect,effect:m.title};
+   else if(lex.length&&evidenceWords.some(w=>wordMatch(literal,w)))effect={...effect,effect:m.title};
   }
-  const titleHits=lex.filter(t=>literal.includes(t.label)||t.lemmas.some(l=>literal.includes(l))).length;
+  const titleHits=lex.filter(t=>wordMatch(literal,t.label)||t.lemmas.some(l=>wordMatch(literal,l))).length;
   const relevance=lex.filter(t=>t.mode!=='proche').length*5+titleHits*4+topics.length+Number(effect.confirmed)*2;
   records.push({...m,...effect,i:r.i,doc:r,matchKeys:evidenceKeys,relevance,
    evidence:lex.map(t=>t.label),contextLabels:[...topics.map(issueLabel),...lex.map(t=>t.mode==='proche'?'terme voisin : '+t.label:t.label)],matchMode:lex.some(t=>t.mode!=='proche')?'mention textuelle':topics.length?'sujet associé':'proximité lexicale'});
