@@ -1,4 +1,4 @@
-# Ça change quoi ? — V4.2 React
+# Ça change quoi ? — V4.3 React
 
 Comparateur civique des propositions de la présidentielle française 2027, sans compte ni envoi de données personnelles. Corpus statique : 37 candidatures suivies, 2 719 mesures indexées, daté du 28–30 décembre 2026.
 
@@ -59,3 +59,12 @@ Tests du 30 décembre 2026 : `node tools/perf-bench.mjs` (17 cas et huit exécut
 - Registre des candidatures Swipe Your President : https://www.data.gouv.fr/datasets/candidats-a-lelection-presidentielle-2027-liste-statut-date-de-chaque-candidature-parti-et-famille-politique (Licence Ouverte 2.0).
 
 Ces données décrivent les propositions recensées au 28–30 décembre 2026. Vérifier les sources primaires, les dates et les conditions lorsqu'une conséquence individuelle est recherchée.
+
+## V4.3 : audit de sécurité (30 décembre 2026)
+
+- Correctif du plantage reproductible sur `constructor` : accès aux dictionnaires limité à leurs propriétés propres, tests des autres clés réservées et de textes arbitraires. Entrées limitées à 4 000 caractères et 128 termes distincts (message clair au-delà) ; valeurs numériques bornées. Les liens externes sont validés en HTTPS, sans identifiants intégrés, et s'ouvrent sans référent ni accès à la fenêtre d'origine.
+- Les corpus ne sont plus exécutés comme JavaScript. Deux documents JSON locaux sont adressés par leur empreinte et vérifiés via Subresource Integrity (`fetch` avec SHA-384). Les scripts et la feuille CSS du build ont également une empreinte SRI. Un fichier altéré provoque un message de reprise, sans résultat partiel ; le bouton réessaie sans réutiliser une réponse potentiellement corrompue.
+- CSP par balise meta : pas de scripts tiers ou inline, pas de formulaires, de cadres internes, d'objets, de requêtes vers une autre origine, ni de balise base. Référent désactivé. Les en-têtes HTTP personnalisés, dont `frame-ancestors`, ne sont pas configurables sur GitHub Pages ; la CSP meta n'est pas une défense contre le contrôle du dépôt lui-même ou une prise de compte.
+- React et React DOM 19.3.1, Vite 7.3.8, versions exactes dans le lockfile. Onze avis npm concernant la version Vite précédente (outil de développement, absent du site public) sont corrigés ; `npm audit` et `npm audit --omit=dev` ne signalent aucune vulnérabilité connue au contrôle. Les failles React Server Components de 2026 ne concernent pas ce site sans serveur React. Le serveur dev n'écoute désormais que sur la boucle locale.
+- 220 cas locaux de sécurité, 2 719 entrées et liens HTTPS vérifiés, 17 recherches de non-régression identiques, 200 visites complètes locales sans erreur à 40 simultanées. Vérification navigateur de la récupération après rejet d'un JSON dont un octet a été modifié. Les tests ne constituent pas une garantie absolue de sécurité ni un test de saturation de GitHub. Les limites de la plateforme et la protection du compte restent distinctes de la sécurité du code.
+- Code complet rééditable et tests dans `source-react.zip`. Aucun identifiant personnel, token ou fichier de configuration privé dans l'archive publiée. Pour reproduire : extraire le zip, `npm ci`, `npm run build`, `node tools/security-tests.mjs`.
